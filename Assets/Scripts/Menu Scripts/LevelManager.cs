@@ -1,6 +1,5 @@
 using DG.Tweening;
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
@@ -16,10 +15,6 @@ public class LevelManager : MonoBehaviour
     public GameObject endLevelMenuUI;
     [FormerlySerializedAs("_animManager")] [SerializeField] private BeginnOfLevelAnimationManager animManager;
     [FormerlySerializedAs("_dialogueManager")] [SerializeField] private DialogueManager dialogueManager;
-
-    [Header("Loading Screen")]
-    [SerializeField] private CanvasGroup loadingOverlay;
-    [SerializeField] private float transitionDuration = 1f;
 
     [FormerlySerializedAs("BGGroup")]
     [Header("Results Panel Animation")]
@@ -44,24 +39,6 @@ public class LevelManager : MonoBehaviour
         dialogueManager.OnHintEnabled += animManager.HideUIAndShowDialogue;
 
         InitializeResultsPanel();
-
-        if (loadingOverlay == null) return;
-        loadingOverlay.alpha = 1f;
-        loadingOverlay.blocksRaycasts = true;
-    }
-
-    private void Start()
-    {
-        if (loadingOverlay == null) return;
-        
-        MusicManager.Instance?.PlayForCurrentScene(transitionDuration);
-        
-        var fadeInSequence = DOTween.Sequence();
-        fadeInSequence.AppendInterval(0.2f);
-        fadeInSequence.Append(loadingOverlay.DOFade(0f, transitionDuration).SetUpdate(true));
-        fadeInSequence.OnComplete(() => {
-            loadingOverlay.blocksRaycasts = false;
-        });
     }
 
     public void SetLevelDialogue(DialogueGraph d) {
@@ -73,7 +50,7 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     public void RestartLevel()
     {
-        StartCoroutine(LoadWithTransition(SceneManager.GetActiveScene().buildIndex));
+        SceneTransition.Load(SceneManager.GetActiveScene().buildIndex);
     }
 
     /// <summary>
@@ -81,8 +58,7 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     public void LoadMainMenu()
     {
-        //SceneManager.LoadScene("MainMenu");
-        StartCoroutine(LoadWithTransition(0));
+        SceneTransition.Load(0);
     }
 
     /// <summary>
@@ -100,18 +76,18 @@ public class LevelManager : MonoBehaviour
                 {
                     case OneTickProcessorInitialState oneTickData:
                         OneTickRegisseur.Initial = oneTickData;
-                        StartCoroutine(LoadWithTransition(GameConstants.OneTickProcessorSceneIndex));
+                        SceneTransition.Load(GameConstants.OneTickProcessorSceneIndex);
                         break;
                     case ProcessorInitialState fullData:
                         FullProcessorRegisseur.Initial = fullData;
-                        StartCoroutine(LoadWithTransition(GameConstants.FullProcessorSceneIndex));
+                        SceneTransition.Load(GameConstants.FullProcessorSceneIndex);
                         break;
                 }
             }
             else
             {
                 CustomLog.LogEditor("No more processor sublevels. Loading Main Menu.");
-                StartCoroutine(LoadWithTransition(0));
+                SceneTransition.Load(0);
             }
             return;
         }
@@ -128,39 +104,13 @@ public class LevelManager : MonoBehaviour
 
         if (nextLevelIndex < SceneManager.sceneCountInBuildSettings)
         {
-            //SceneManager.LoadScene(nextLevelIndex);
-            StartCoroutine(LoadWithTransition(nextLevelIndex));
+            SceneTransition.Load(nextLevelIndex);
         }
         else
         {
             CustomLog.LogEditor("All levels completed! Loading Main Menu (Index 0).");
-            //SceneManager.LoadScene(0);
-            StartCoroutine(LoadWithTransition(0));
+            SceneTransition.Load(0);
         }
-    }
-
-    private IEnumerator LoadWithTransition(int targetIndex)
-    {
-        // FadeIn
-        loadingOverlay.blocksRaycasts = true;
-        loadingOverlay.interactable = false;
-        
-        MusicManager.Instance?.FadeToSilence(transitionDuration);
-
-        yield return loadingOverlay.DOFade(1f, transitionDuration).SetUpdate(true).WaitForCompletion();
-
-        // Loading next level
-        var op = SceneManager.LoadSceneAsync(targetIndex);
-        if (op == null) yield break;
-        op.allowSceneActivation = false;
-
-        while (op.progress < 0.9f)
-        {
-            yield return null;
-        }
-
-        // Scene activation
-        op.allowSceneActivation = true;
     }
 
     #region stars counting and next level unlocking

@@ -6194,8 +6194,6 @@ MonoBehaviour:
   - {fileID: 37714862}
   - {fileID: 384370528}
   - {fileID: 155306489}
-  loadingOverlay: {fileID: 694187902}
-  transitionDuration: 0.5
   quitButton: {fileID: 238356394}
 --- !u!4 &439871400
 Transform:
