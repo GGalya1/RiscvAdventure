@@ -8146,10 +8146,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 618899976485960899, guid: 1ff7c5e8807f07a4e92dcd3147bed2dd, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -0.009765625
-      objectReference: {fileID: 0}
     - target: {fileID: 637712505605245412, guid: 1ff7c5e8807f07a4e92dcd3147bed2dd, type: 3}
       propertyPath: m_Name
       value: Canvas - PlayerOverlay
