@@ -1,5 +1,3 @@
-using DG.Tweening;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -13,11 +11,6 @@ public class MainMenu : MonoBehaviour
     [Tooltip("List of buttons for level selection. Order in array should match level progression.")]
     public Button[] levelButtons;
 
-    [Header("Loading Screen")]
-    [SerializeField] private CanvasGroup loadingOverlay;
-    [SerializeField] private float transitionDuration = 1f;
-    private bool _isLoadingOverlayNotNull;
-    
     [Header("WebGL Quit Button")]
     [SerializeField] private Button quitButton;
 
@@ -31,44 +24,6 @@ public class MainMenu : MonoBehaviour
             if (quitButton != null)
             quitButton.gameObject.SetActive(false);
         #endif
-
-        if (loadingOverlay == null) return;
-        loadingOverlay.alpha = 1f;
-        loadingOverlay.blocksRaycasts = true;
-    }
-
-    private void Start()
-    {
-        MusicManager.Instance?.PlayForCurrentScene(transitionDuration);
-        
-        _isLoadingOverlayNotNull = loadingOverlay != null;
-        if (loadingOverlay != null)
-        {
-            loadingOverlay.DOFade(0f, transitionDuration).SetUpdate(true).OnComplete(() => {
-                loadingOverlay.blocksRaycasts = false;
-            });
-        }
-    }
-    private IEnumerator LoadLevelWithFade(int levelID)
-    {
-        MusicManager.Instance?.FadeToSilence(transitionDuration);
-        
-        if (_isLoadingOverlayNotNull)
-        {
-            loadingOverlay.blocksRaycasts = true;
-            yield return loadingOverlay.DOFade(1f, transitionDuration).SetUpdate(true).WaitForCompletion();
-        }
-
-        var op = SceneManager.LoadSceneAsync(levelID);
-        if (op == null) yield break;
-        op.allowSceneActivation = false;
-
-        while (op.progress < 0.9f)
-        {
-            yield return null;
-        }
-
-        op.allowSceneActivation = true;
     }
 
     private void UpdateLevelButtons()
@@ -106,8 +61,7 @@ public class MainMenu : MonoBehaviour
         // Optional: Check if the index is valid for BuildSettings
         if (levelID >= 0 && levelID < SceneManager.sceneCountInBuildSettings)
         {
-            //SceneManager.LoadScene(levelID);
-            StartCoroutine(LoadLevelWithFade(levelID));
+            SceneTransition.Load(levelID);
         }
         else
         {

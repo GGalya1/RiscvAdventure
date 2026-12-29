@@ -538,8 +538,6 @@ MonoBehaviour:
   endLevelMenuUI: {fileID: 1550893875751844809}
   animManager: {fileID: 3557712507303518084}
   dialogueManager: {fileID: 8309176025757508300}
-  loadingOverlay: {fileID: 8748070795669950292}
-  transitionDuration: 0.5
   bgGroup: {fileID: 8094594883588728864}
   resultsPanelGroup: {fileID: 4576750289525434103}
   resultsPanelRectTransform: {fileID: 6790485739957292896}
