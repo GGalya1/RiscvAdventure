@@ -157,7 +157,15 @@ public class PlayerMovement : MonoBehaviour
         TurnTowards(wishDirection, deltaTime);
     }
 
-    /// <summary>Puts the player back to where the scene started.</summary>
+    /// <summary>Moves the player there. From now on this is also the place to come back to after falling.</summary>
+    public void SetSpawnPoint(Vector3 position, Quaternion rotation)
+    {
+        _spawnPosition = position;
+        _spawnRotation = rotation;
+        Respawn();
+    }
+
+    /// <summary>Puts the player back to the spawn point (where the scene started, if nobody changed it).</summary>
     public void Respawn()
     {
         // The controller overwrites transform.position, so it has to be off while teleporting.
