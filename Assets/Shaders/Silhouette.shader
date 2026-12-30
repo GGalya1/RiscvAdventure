@@ -3,7 +3,8 @@
 // Pass 0 + 1 draw two small helper textures ("masks"):
 //   color: color of the character, only where something covers it
 //   shape: r = character (covered or not), g = tile that was hidden for the camera
-// Pass 2 looks for the edges in them and draws the result over the finished image.
+// Pass 2 + 3 look for the edges in them and draw the result over the finished image, only in the rectangle
+// _SilhouetteArea around the tiles / characters: everywhere else the masks are empty.
 // Edges are searched in the image and not on the mesh, so low poly models with hard edges have no gaps.
 Shader "Hidden/Silhouette"
 {
@@ -50,6 +51,41 @@ Shader "Hidden/Silhouette"
         {
             return ToMeters(positionCS.z) - ToMeters(LoadSceneDepth(uint2(positionCS.xy)));
         }
+
+        // for the result
+        TEXTURE2D_X(_SilhouetteColor);
+        TEXTURE2D_X(_SilhouetteShape);
+        float4 _SilhouetteArea;   // xy = lower left corner, zw = upper right corner, 0..1 on the screen
+        float4 _SilhouetteWidths; // xy = size of the character outline in uv, zw = the same for tiles
+
+        struct AreaVaryings
+        {
+            float4 positionCS : SV_POSITION;
+            float2 uv : TEXCOORD0;
+        };
+
+        // Two triangles that cover _SilhouetteArea, without a mesh.
+        AreaVaryings AreaVertex(uint vertexID : SV_VertexID)
+        {
+            bool right = vertexID == 1 || vertexID >= 4;
+            bool top = vertexID == 2 || vertexID == 3 || vertexID == 5;
+            float2 position = float2(right ? _SilhouetteArea.z : _SilhouetteArea.x,
+                                     top ? _SilhouetteArea.w : _SilhouetteArea.y) * 2.0 - 1.0;
+
+            // Some graphics APIs draw into textures upside down. The masks were drawn with this matrix, so follow it.
+            if (UNITY_MATRIX_P._m11 < 0.0) position.y = -position.y;
+
+            AreaVaryings output;
+            output.positionCS = float4(position, UNITY_NEAR_CLIP_VALUE, 1.0);
+            output.uv = position * 0.5 + 0.5;
+        #if UNITY_UV_STARTS_AT_TOP
+            output.uv.y = 1.0 - output.uv.y;
+        #endif
+            return output;
+        }
+
+        float4 SampleColor(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_SilhouetteColor, sampler_LinearClamp, uv, 0); }
+        float2 SampleShape(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_SilhouetteShape, sampler_LinearClamp, uv, 0).rg; }
         ENDHLSL
 
         // ---------------------------------------------------------------- masks
@@ -105,27 +141,55 @@ Shader "Hidden/Silhouette"
         // ---------------------------------------------------------------- result
         Pass
         {
-            Name "Composite"
+            Name "Hidden Tile Result"
             ZWrite Off
             ZTest Always
             Cull Off
             Blend One OneMinusSrcAlpha // premultiplied
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment CompositeFragment
-            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+            #pragma vertex AreaVertex
+            #pragma fragment TileResultFragment
+
+            float4 _TileColor;
+            float _TileFill;
+
+            // 1 at the rim of the hidden tiles, 0 in the middle. Tiles next to each other become one shape.
+            float TileEdge(float2 uv, float tile)
+            {
+                float2 w = _SilhouetteWidths.zw;
+                float around = min(
+                    min(SampleShape(uv + float2(w.x, 0)).g, SampleShape(uv - float2(w.x, 0)).g),
+                    min(SampleShape(uv + float2(0, w.y)).g, SampleShape(uv - float2(0, w.y)).g));
+                return saturate(tile - around);
+            }
+
+            float4 TileResultFragment(AreaVaryings input) : SV_Target
+            {
+                float2 shape = saturate(SampleShape(input.uv));
+                if (shape.g <= 0.0) return 0.0; // no tile here
+
+                float tile = max(TileEdge(input.uv, shape.g) * _TileColor.a, shape.g * _TileFill) * (1.0 - shape.r);
+                return float4(_TileColor.rgb * tile, tile);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Character Result"
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            Blend One OneMinusSrcAlpha // premultiplied
+
+            HLSLPROGRAM
+            #pragma vertex AreaVertex
+            #pragma fragment CharacterResultFragment
 
             #define DIRECTIONS 8
 
-            TEXTURE2D_X(_SilhouetteShape);
-            float4 _SilhouetteWidths; // xy = size of the character outline in uv, zw = the same for tiles
-            float4 _TileColor;
             float _SilhouetteFill;
-            float _TileFill;
-
-            float4 SampleColor(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0); }
-            float4 SampleShape(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_SilhouetteShape, sampler_LinearClamp, uv, 0); }
 
             // The strongest color around this pixel = the character made bigger.
             float4 Grow(float2 uv)
@@ -143,27 +207,14 @@ Shader "Hidden/Silhouette"
                 return best;
             }
 
-            // 1 at the rim of the hidden tiles, 0 in the middle. Tiles next to each other become one shape.
-            float TileEdge(float2 uv, float tile)
+            float4 CharacterResultFragment(AreaVaryings input) : SV_Target
             {
-                float2 w = _SilhouetteWidths.zw;
-                float around = min(
-                    min(SampleShape(uv + float2(w.x, 0)).g, SampleShape(uv - float2(w.x, 0)).g),
-                    min(SampleShape(uv + float2(0, w.y)).g, SampleShape(uv - float2(0, w.y)).g));
-                return saturate(tile - around);
-            }
+                float body = saturate(SampleShape(input.uv).r);
+                float4 inside = SampleColor(input.uv) * _SilhouetteFill;
+                if (body >= 1.0) return inside; // the outline is only outside of the body
 
-            float4 CompositeFragment(Varyings input) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float2 uv = input.texcoord;
-                float2 shape = saturate(SampleShape(uv).rg);
-
-                float4 outline = Grow(uv) * (1.0 - shape.r); // only outside of the body
-                float4 result = outline + SampleColor(uv) * _SilhouetteFill * (1.0 - outline.a);
-
-                float tile = max(TileEdge(uv, shape.g) * _TileColor.a, shape.g * _TileFill) * (1.0 - shape.r);
-                return result + float4(_TileColor.rgb * tile, tile) * (1.0 - result.a);
+                float4 outline = Grow(input.uv) * (1.0 - body);
+                return outline + inside * (1.0 - outline.a);
             }
             ENDHLSL
         }

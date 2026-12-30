@@ -25,15 +25,15 @@ public class OccluderHider : MonoBehaviour
     [Tooltip("An object stays hidden this long after it was last in the way. Prevents flickering at edges.")]
     [SerializeField, Range(0f, 1f)] private float showDelay = 0.2f;
 
-    private class Occluder
+    private struct Occluder
     {
+        public Renderer Renderer;
         public ShadowCastingMode OriginalMode;
         public float TimeLeft;
     }
 
     private readonly RaycastHit[] _hits = new RaycastHit[32];
-    private readonly Dictionary<Renderer, Occluder> _hidden = new();
-    private readonly List<Renderer> _finished = new();
+    private readonly List<Occluder> _hidden = new(); // only a handful at once, so a search through it is cheap
 
     private void LateUpdate()
     {
@@ -45,12 +45,7 @@ public class OccluderHider : MonoBehaviour
 
     private void OnDisable()
     {
-        foreach (var pair in _hidden)
-        {
-            if (pair.Key != null) pair.Key.shadowCastingMode = pair.Value.OriginalMode;
-            HiddenTiles.Remove(pair.Key);
-        }
-        _hidden.Clear();
+        for (var i = _hidden.Count - 1; i >= 0; i--) Show(i);
     }
 
     private void FindOccluders()
@@ -83,31 +78,43 @@ public class OccluderHider : MonoBehaviour
 
     private void Hide(Renderer occluder)
     {
-        if (!_hidden.TryGetValue(occluder, out var entry))
+        for (var i = 0; i < _hidden.Count; i++)
         {
-            entry = new Occluder { OriginalMode = occluder.shadowCastingMode };
-            _hidden[occluder] = entry;
-            occluder.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-            HiddenTiles.Add(occluder);
+            var known = _hidden[i];
+            if (known.Renderer != occluder) continue;
+            known.TimeLeft = showDelay;
+            _hidden[i] = known;
+            return;
         }
 
-        entry.TimeLeft = showDelay;
+        _hidden.Add(new Occluder
+        {
+            Renderer = occluder,
+            OriginalMode = occluder.shadowCastingMode,
+            TimeLeft = showDelay
+        });
+        occluder.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+        HiddenTiles.Add(occluder);
     }
 
     private void ShowFinished(float deltaTime)
     {
-        _finished.Clear();
-        foreach (var pair in _hidden)
+        for (var i = _hidden.Count - 1; i >= 0; i--) // backwards, because Show removes the entry
         {
-            pair.Value.TimeLeft -= deltaTime;
-            if (pair.Key == null || pair.Value.TimeLeft < 0f) _finished.Add(pair.Key);
+            var occluder = _hidden[i];
+            occluder.TimeLeft -= deltaTime;
+            _hidden[i] = occluder;
+            if (occluder.Renderer == null || occluder.TimeLeft < 0f) Show(i);
         }
+    }
 
-        foreach (var occluder in _finished)
-        {
-            if (occluder != null) occluder.shadowCastingMode = _hidden[occluder].OriginalMode;
-            HiddenTiles.Remove(occluder);
-            _hidden.Remove(occluder);
-        }
+    private void Show(int index)
+    {
+        var occluder = _hidden[index];
+        _hidden.RemoveAt(index);
+
+        // It may have been destroyed in the meantime, but it still has to leave the list.
+        if (occluder.Renderer != null) occluder.Renderer.shadowCastingMode = occluder.OriginalMode;
+        HiddenTiles.Remove(occluder.Renderer);
     }
 }

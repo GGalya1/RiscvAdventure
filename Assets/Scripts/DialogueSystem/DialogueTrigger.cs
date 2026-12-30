@@ -26,19 +26,16 @@ public class DialogueTrigger : MonoBehaviour
         if (!dialogueManager.StartDialogue(dialogue)) return;
 
         _player = player;
-        _player.ControlsEnabled = false;
+        _player.LockControls(this);
         dialogueManager.OnDialogueEnd += ReleasePlayer;
     }
 
-    private void OnDestroy()
-    {
-        if (dialogueManager != null) dialogueManager.OnDialogueEnd -= ReleasePlayer;
-    }
+    private void OnDestroy() => ReleasePlayer(); // removed in the middle of the dialogue
 
     private void ReleasePlayer()
     {
-        dialogueManager.OnDialogueEnd -= ReleasePlayer;
-        _player.ControlsEnabled = true;
+        if (dialogueManager != null) dialogueManager.OnDialogueEnd -= ReleasePlayer;
+        if (_player != null) _player.UnlockControls(this);
         _player = null;
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -80,6 +81,7 @@ public class PlayerMovement : MonoBehaviour
     private bool _isJumping;                    // rising because of a jump
     private Vector3 _spawnPosition;
     private Quaternion _spawnRotation;
+    private readonly HashSet<object> _controlLocks = new(); // everyone who wants the player to stand still
 
     /// <summary>Raised in the frame the player leaves the ground by jumping.</summary>
     public event Action Jumped;
@@ -91,10 +93,10 @@ public class PlayerMovement : MonoBehaviour
     public event Action Respawned;
 
     /// <summary>
-    /// False = the player ignores the input, but gravity and braking go on (dialogues, cutscenes).
+    /// False = the player ignores the input, but gravity and braking go on (dialogues, cutscenes, portals).
     /// Disabling the whole component would leave the player hanging in the air.
     /// </summary>
-    public bool ControlsEnabled { get; set; } = true;
+    public bool ControlsEnabled => _controlLocks.Count == 0;
 
     public bool IsGrounded { get; private set; }
     public bool IsSprinting { get; private set; }
@@ -162,6 +164,15 @@ public class PlayerMovement : MonoBehaviour
         Move(deltaTime);
         TurnTowards(wishDirection, deltaTime);
     }
+
+    /// <summary>
+    /// Takes the controls away until the same owner calls <see cref="UnlockControls"/>. Several owners don't disturb
+    /// each other: the player can move again when the last one is done.
+    /// </summary>
+    /// <param name="owner">Usually "this".</param>
+    public void LockControls(object owner) => _controlLocks.Add(owner);
+
+    public void UnlockControls(object owner) => _controlLocks.Remove(owner);
 
     /// <summary>Moves the player there. From now on this is also the place to come back to after falling.</summary>
     public void SetSpawnPoint(Vector3 position, Quaternion rotation)

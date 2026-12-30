@@ -27,7 +27,7 @@ public class DialogueManager : MonoBehaviour
     
     /// <summary>
     ///     A node the player has already passed.
-    ///     Index is needed only while the flow is position-based (next = index + 1)
+    ///     Index is needed for nodes that continue with the following one in the list (next = index + 1)
     /// </summary>
     private struct HistoryEntry
     {
@@ -84,16 +84,24 @@ public class DialogueManager : MonoBehaviour
     }
 
     /// <summary>
-    ///     Advances the dialogue to the next sequential node.
+    ///     Advances the dialogue to the node that comes after the current one.
     /// </summary>
     private void HandleNextQuote()
     {
-        var nextIndex = _currentNodeIndex + 1;
-
-        if (nextIndex < activeGraph.nodes.Count)
-            SetNode(nextIndex);
-        else
-            EndDialogue();
+        switch (_currentNode.nextStep)
+        {
+            case DialogueNode.NextStep.GoToIndex:
+                GoTo(_currentNode.nextIndex);
+                break;
+            case DialogueNode.NextStep.EndDialogue:
+                EndDialogue();
+                break;
+            default:
+                var following = _currentNodeIndex + 1;
+                if (following < activeGraph.nodes.Count) SetNode(following);
+                else EndDialogue(); // the last node: a normal end, no warning
+                break;
+        }
     }
 
     /// <summary>
@@ -120,7 +128,14 @@ public class DialogueManager : MonoBehaviour
                 return;
         }
 
-        // Check if the target node exists in the graph
+        GoTo(targetIndex);
+    }
+
+    /// <summary>
+    ///     Jumps to the node with this index. Ends the dialogue if the graph has no such node.
+    /// </summary>
+    private void GoTo(int targetIndex)
+    {
         if (targetIndex >= 0 && targetIndex < activeGraph.nodes.Count)
         {
             SetNode(targetIndex);
