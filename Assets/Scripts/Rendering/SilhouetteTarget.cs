@@ -27,6 +27,26 @@ public class SilhouetteTarget : MonoBehaviour
 
     private void OnDisable() => Active.Remove(this);
 
+    /// <summary>Box around all visible parts in world space.</summary>
+    /// <returns>False if nothing of this object is shown at the moment.</returns>
+    public bool TryGetBounds(out Bounds bounds)
+    {
+        bounds = default;
+        var found = false;
+
+        foreach (var (part, _) in _parts)
+        {
+            if (!IsShown(part)) continue;
+            if (found) bounds.Encapsulate(part.bounds);
+            else bounds = part.bounds;
+            found = true;
+        }
+
+        return found;
+    }
+
+    public static bool IsShown(Renderer part) => part != null && part.enabled && part.gameObject.activeInHierarchy;
+
     /// <summary>Call this if the model was replaced while the game is running.</summary>
     public void FindParts()
     {
