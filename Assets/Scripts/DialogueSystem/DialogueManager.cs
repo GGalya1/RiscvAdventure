@@ -145,17 +145,16 @@ public class DialogueManager : MonoBehaviour
         if (instantTextOnBack) ui.SkipAnimationOfTyping();
     }
 
-    #region helpers
-
     /// <summary>
     ///     Starts a conversation using the provided dialogue graph.
     /// </summary>
-    private void StartDialogue(DialogueGraph graph)
+    /// <returns>False if the graph is empty and nothing was started.</returns>
+    public bool StartDialogue(DialogueGraph graph)
     {
         if (graph == null || graph.nodes == null || graph.nodes.Count == 0)
         {
             CustomLog.LogEditorError("[DialogueManager] Cannot start dialogue: Graph is null or empty!");
-            return;
+            return false;
         }
 
         activeGraph = graph;
@@ -163,7 +162,22 @@ public class DialogueManager : MonoBehaviour
         _currentNode = null;
         OnDialogueBegin?.Invoke();
         SetNode(0);
+        return true;
     }
+
+    /// <summary>
+    ///     Ends the conversation, no matter at which node it is (also for the skip button).
+    /// </summary>
+    public void EndDialogue()
+    {
+        CustomLog.LogEditor("[DialogueManager] Dialogue sequence finished.");
+        _history.Clear();
+        RaiseBackAvailability();
+        OnDialogueEnd?.Invoke();
+        ui.StopAnimatingText();
+    }
+
+    #region helpers
 
     /// <summary>
     ///     Updates the current state and refreshes the UI.
@@ -190,15 +204,6 @@ public class DialogueManager : MonoBehaviour
     private void RaiseBackAvailability()
     {
         OnBackAvailabilityChanged?.Invoke(_history.Count > 0);
-    }
-
-    private void EndDialogue()
-    {
-        CustomLog.LogEditor("[DialogueManager] Dialogue sequence finished.");
-        _history.Clear();
-        RaiseBackAvailability();
-        OnDialogueEnd?.Invoke();
-        ui.StopAnimatingText();
     }
 
     public void SetActiveGraph(DialogueGraph g)
