@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7300000000000000013}
   - component: {fileID: 7300000000000000014}
   - component: {fileID: 7300000000000000015}
+  - component: {fileID: 7300000000000000016}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -109,6 +110,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   color: {r: 1, g: 0.54, b: 0.24, a: 1}
   renderers: []
+--- !u!114 &7300000000000000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0a2dc08fd094ef8a23562bc4f6bc2e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stickPrefab: {fileID: 7340000000000000007, guid: d76186ed32cc4dbbaf7b4aed058d83cd, type: 3}
 --- !u!1 &7300000000000000021
 GameObject:
   m_ObjectHideFlags: 0
