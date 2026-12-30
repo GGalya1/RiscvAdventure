@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6400de37cca69745a04ec416a264778, type: 3}
+  m_Name: Graph test cube
+  m_EditorClassIdentifier: 
+  nodes:
+  - {fileID: 11400000, guid: 0826ce7661cd3ba4531b99c326b1b939, type: 2}
+  - {fileID: 11400000, guid: 2b260d840a66983c0580464e4c9a473f, type: 2}
+  - {fileID: 11400000, guid: acdc7b0fb65c9928f35b27939a2cc29c, type: 2}
+  - {fileID: 11400000, guid: b9f847a66a16316ae4522b80b3f29f79, type: 2}

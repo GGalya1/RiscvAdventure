@@ -51,6 +51,11 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 92d743b9e0aac9dec8990291830efb48
+    m_Address: Assets/Locales/Dungeon/Dungeon text Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 93f6bf3b27ccfbe489a979e40cca16e1
     m_Address: Assets/Locales/ChaptersLocalization/Chapter 8/Chapter 8 text Shared
       Data.asset

@@ -75,6 +75,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ddeff244244146c65a4311da78638198
+    m_Address: Dungeon text_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f5e9a1f677cfeb04381039655ac690d2
     m_Address: Chapter 2 text_en
     m_ReadOnly: 1

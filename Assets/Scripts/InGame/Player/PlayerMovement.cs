@@ -90,6 +90,12 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>Raised after the player was put back to the start.</summary>
     public event Action Respawned;
 
+    /// <summary>
+    /// False = the player ignores the input, but gravity and braking go on (dialogues, cutscenes).
+    /// Disabling the whole component would leave the player hanging in the air.
+    /// </summary>
+    public bool ControlsEnabled { get; set; } = true;
+
     public bool IsGrounded { get; private set; }
     public bool IsSprinting { get; private set; }
 
@@ -182,12 +188,14 @@ public class PlayerMovement : MonoBehaviour
     private void UpdateTimers(float deltaTime)
     {
         _coyoteTimer = IsGrounded ? coyoteTime : _coyoteTimer - deltaTime;
-        _jumpBufferTimer = _jumpAction.WasPressedThisFrame() ? jumpBufferTime : _jumpBufferTimer - deltaTime;
+        _jumpBufferTimer = ControlsEnabled && _jumpAction.WasPressedThisFrame() ? jumpBufferTime : _jumpBufferTimer - deltaTime;
     }
 
     /// <summary>Stick / WASD turned into a world direction. The length is 0..1 (analog sticks).</summary>
     private Vector3 ReadWishDirection()
     {
+        if (!ControlsEnabled) return Vector3.zero;
+
         var input = Vector2.ClampMagnitude(_moveAction.ReadValue<Vector2>(), 1f);
         var yaw = cameraTransform != null ? cameraTransform.eulerAngles.y : 0f;
         return Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y);
