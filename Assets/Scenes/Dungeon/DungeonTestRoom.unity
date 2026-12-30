@@ -387,9 +387,10 @@ MonoBehaviour:
   occluderLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  radius: 0.9
+  radius: 0.5
   startDistance: 1.2
   pivotHeight: 1.2
+  minWidth: 3.5
   showDelay: 0.2
 --- !u!1001 &1000001
 PrefabInstance:

@@ -26,8 +26,9 @@ MonoBehaviour:
     probeSamplingDebugMesh: {fileID: 0}
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
-  m_RendererFeatures: []
-  m_RendererFeatureMap: 
+  m_RendererFeatures:
+  - {fileID: 4210573316889204417}
+  m_RendererFeatureMap: c156eb851ff66e3a
   m_UseNativeRenderPass: 1
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 2
@@ -50,3 +51,22 @@ MonoBehaviour:
   m_CopyDepthMode: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+--- !u!114 &4210573316889204417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efb7795a4200294eb331b523e7b5c95b, type: 3}
+  m_Name: Silhouette
+  m_EditorClassIdentifier: RISCadventure::SilhouetteFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 38c4abcb38973c9d57dded152b5c2ba8, type: 3}
+  fill: 0.35
+  outlineWidth: 3
+  tileColor: {r: 0.7, g: 0.82, b: 1, a: 0.55}
+  tileOutlineWidth: 2
+  tileFill: 0.05

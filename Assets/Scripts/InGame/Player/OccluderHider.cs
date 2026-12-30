@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Hides everything between the camera and the player (ceilings, walls, pillars) and shows it again afterwards.
+/// Hides big things between the camera and the player (ceilings, walls, stairs) and shows it again afterwards.
 /// <br/>Hidden objects still cast their shadow and keep their collider, so neither light nor physics change.
+/// <br/>Their outline stays visible (<see cref="HiddenTiles"/>). Small things are not hidden at all, behind them
+/// the silhouette of the player is enough (<see cref="SilhouetteTarget"/>).
 /// <br/>Sits on the camera.
 /// </summary>
 [DefaultExecutionOrder(10)] // after the camera has moved
@@ -14,10 +16,12 @@ public class OccluderHider : MonoBehaviour
     [SerializeField] private LayerMask occluderLayers = ~0;
 
     [Tooltip("Radius of the free tunnel between player and camera.")]
-    [SerializeField, Min(0.05f)] private float radius = 0.9f;
+    [SerializeField, Min(0.05f)] private float radius = 0.5f;
     [Tooltip("The tunnel starts above the player, so low things like railings stay visible.")]
     [SerializeField, Min(0f)] private float startDistance = 1.2f;
     [SerializeField] private float pivotHeight = 1.2f;
+    [Tooltip("Things that are narrower than this (meters) stay visible: pillars, barrels, trees.")]
+    [SerializeField, Min(0f)] private float minWidth = 3.5f;
     [Tooltip("An object stays hidden this long after it was last in the way. Prevents flickering at edges.")]
     [SerializeField, Range(0f, 1f)] private float showDelay = 0.2f;
 
@@ -44,6 +48,7 @@ public class OccluderHider : MonoBehaviour
         foreach (var pair in _hidden)
         {
             if (pair.Key != null) pair.Key.shadowCastingMode = pair.Value.OriginalMode;
+            HiddenTiles.Remove(pair.Key);
         }
         _hidden.Clear();
     }
@@ -66,8 +71,14 @@ public class OccluderHider : MonoBehaviour
 
             // In the parent, because the collider can sit on a child (ramp of the stairs).
             var occluder = hit.collider.GetComponentInParent<Renderer>();
-            if (occluder != null) Hide(occluder);
+            if (occluder != null && IsBig(occluder)) Hide(occluder);
         }
+    }
+
+    private bool IsBig(Renderer occluder)
+    {
+        var size = occluder.bounds.size;
+        return Mathf.Max(size.x, size.z) >= minWidth;
     }
 
     private void Hide(Renderer occluder)
@@ -77,6 +88,7 @@ public class OccluderHider : MonoBehaviour
             entry = new Occluder { OriginalMode = occluder.shadowCastingMode };
             _hidden[occluder] = entry;
             occluder.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            HiddenTiles.Add(occluder);
         }
 
         entry.TimeLeft = showDelay;
@@ -94,6 +106,7 @@ public class OccluderHider : MonoBehaviour
         foreach (var occluder in _finished)
         {
             if (occluder != null) occluder.shadowCastingMode = _hidden[occluder].OriginalMode;
+            HiddenTiles.Remove(occluder);
             _hidden.Remove(occluder);
         }
     }
