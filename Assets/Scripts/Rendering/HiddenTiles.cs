@@ -36,5 +36,12 @@ public static class HiddenTiles
         Tiles.Add(new Tile(meshRenderer, filter.sharedMesh));
     }
 
-    public static void Remove(Renderer renderer) => Tiles.RemoveAll(tile => tile.Renderer == renderer);
+    public static void Remove(Renderer renderer)
+    {
+        for (var i = Tiles.Count - 1; i >= 0; i--)
+        {
+            // Not "==": for Unity every destroyed object is equal to every other one.
+            if (ReferenceEquals(Tiles[i].Renderer, renderer)) Tiles.RemoveAt(i);
+        }
+    }
 }
