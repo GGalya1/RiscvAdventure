@@ -2,6 +2,7 @@
 public static class GameConstants
 {
     public const string UnlockedLevelKey = "UnlockedLevelIndex";
+    public const string AdventureUnlockedKey = "AdventureUnlocked";
     public const int FullProcessorSceneIndex = 20;
     public const int OneTickProcessorSceneIndex = 21;
     public const int MainMenuSceneIndex = 0;

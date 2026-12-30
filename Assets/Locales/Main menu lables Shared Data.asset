@@ -59,6 +59,10 @@ MonoBehaviour:
     m_Key: mainMenu.musicVolume
     m_Metadata:
       m_Items: []
+  - m_Id: 50099892779765761
+    m_Key: mainMenu.adventureHint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
