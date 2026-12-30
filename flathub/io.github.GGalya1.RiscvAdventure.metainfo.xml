@@ -49,9 +49,20 @@
   </developer>
   <url type="homepage">https://github.com/GGalya1/RiscvAdventure/</url>
   <url type="bugtracker">https://github.com/GGalya1/RiscvAdventure/issues</url>
-  <url type="vcs-browser">https://github.com/GGalya1/riscv-architecture-educational-game</url>
+  <url type="vcs-browser">https://github.com/GGalya1/RiscvAdventure</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#ffcf86</color>
+    <color type="primary" scheme_preference="dark">#6e3b1c</color>
+  </branding>
 
   <releases>
+    <release version="0.8.6.7" date="2026-11-10">
+      <description>
+        <p>The download is about a third smaller, and the game should run better on weaker computers. Selected components and moving signals have a new look, and dialogues now have a button to go back to the previous line.</p>
+        <p>Fixed a level that rejected the correct answer, the counter of completed levels, and signal panels that stayed open.</p>
+      </description>
+    </release>
     <release version="0.8.6.3" date="2026-11-01">
       <description>
         <p>Added dependabot to control ci/cd dependencies (updated pipeline, so bots pr can be closed)</p>
@@ -62,19 +73,23 @@
   </releases>
 
   <screenshots>
-  <screenshot type="default">
-    <image xml:lang="de">https://raw.githubusercontent.com/GGalya1/riscv-architecture-educational-game/main/docs/img/ExtenderLevel.png</image>
-    <caption>Extender Level Example</caption>
-  </screenshot>
-  <screenshot>
-    <image xml:lang="de">https://raw.githubusercontent.com/GGalya1/riscv-architecture-educational-game/main/docs/img/MUXDialogue.png</image>
-    <caption>Dialogue Example</caption>
-  </screenshot>
-  <screenshot>
-    <image xml:lang="de">https://raw.githubusercontent.com/GGalya1/riscv-architecture-educational-game/main/docs/img/ProcessorInGame.png</image>
-    <caption>Processor Level Example</caption>
-  </screenshot>
-</screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/GGalya1/RiscvAdventure/main/docs/img/RegisterFieldPreview.png</image>
+      <caption>Signals travel from the registers to the adder</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/GGalya1/RiscvAdventure/main/docs/img/DialoguePreview.png</image>
+      <caption>Charlie introduces each new component</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/GGalya1/RiscvAdventure/main/docs/img/ExtenderLevelPreview.png</image>
+      <caption>Inspect a register to see the current instruction</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/GGalya1/RiscvAdventure/main/docs/img/MultiTickProcessorPreview.png</image>
+      <caption>Control the multi-cycle processor step by step</caption>
+    </screenshot>
+  </screenshots>
 
   <content_rating type="oars-1.1" />
 </component>
