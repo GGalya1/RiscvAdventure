@@ -71,6 +71,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Levels/Eintaktprozessor/Level 10.unity
     guid: af8ea5f4b5cba654aa057ed3974f0a97
+  - enabled: 1
+    path: Assets/Scenes/Dungeon/DungeonEntrances.unity
+    guid: ac0c6ecc63c443c0bf4f3133a582f635
+  - enabled: 1
+    path: Assets/Scenes/Dungeon/DungeonTestRoom.unity
+    guid: 923c1baf611f7ce82cc0aa42ab283e74
+  - enabled: 1
+    path: Assets/Scenes/Dungeon/DungeonMine.unity
+    guid: 95d9f191ee1403b2fd5dbc26a4db3726
+  - enabled: 1
+    path: Assets/Scenes/Dungeon/DungeonCellar.unity
+    guid: 2a8b39732ca1b4938df2ec48e0273b14
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: a14338f34efcce845918c7e64a301eba, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
