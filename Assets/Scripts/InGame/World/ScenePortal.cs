@@ -44,7 +44,7 @@ public class ScenePortal : MonoBehaviour
         if (!SceneTransition.Load(targetScene)) return;
 
         s_arrivalPortalId = targetPortalId;
-        player.enabled = false; // no walking around behind the dark screen
+        player.LockControls(this); // no walking around behind the dark screen. The new scene has its own player.
     }
 
     private void OnDrawGizmos()
