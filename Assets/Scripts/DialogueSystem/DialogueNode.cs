@@ -9,6 +9,14 @@ using UnityEngine.Serialization;
 [CreateAssetMenu(fileName = "NewDialogueNode", menuName = "Dialogue System/Node")]
 public class DialogueNode : ScriptableObject
 {
+    /// <summary>What the 'next' button does.</summary>
+    public enum NextStep
+    {
+        FollowingInList, // has to stay the first one: the value of all nodes that were made before this field existed
+        GoToIndex,
+        EndDialogue
+    }
+
     [Header("Content")]
     [Tooltip("The text spoken by the character to the player.")]
     public LocalizedString dialogueText;
@@ -33,6 +41,14 @@ public class DialogueNode : ScriptableObject
 
     [Tooltip("Index of the DialogueNode to load if the third option is selected.")]
     public int thirdOption;
+
+    [Header("Next button (only for nodes without answers)")]
+    [Tooltip("Following In List = the node below this one in the graph. At the end of a branch this is usually the " +
+             "beginning of another branch, so choose one of the other two there.")]
+    public NextStep nextStep;
+
+    [Tooltip("Index of the DialogueNode to load. Only used with 'Go To Index'.")]
+    public int nextIndex;
     
     public string GetDialogueText()  => dialogueText.GetLocalizedString();
     public string GetFirstAnswer()   => firstAnswer.GetLocalizedString();
